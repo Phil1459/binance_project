@@ -1,7 +1,5 @@
-python-dotenv==1.2.2
-websockets==16.0
+-r requirements-collector.txt
 pandas==3.0.3
 pyarrow==24.0.0
 requests==2.34.2
-ruff==0.15.22
-pytest==9.1.1
+duckdb==1.4.4

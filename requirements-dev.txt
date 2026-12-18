@@ -2,13 +2,8 @@
 
 ipykernel==7.2.0
 jupyter
-pandas==3.0.3
-ipykernel==7.2.0
-ipykernel==7.2.
-pyarrow==24.0.0
 plotly==6.8.0
 nbformat==5.10.4
-requests==2.34.2
 ruff==0.15.22
 pytest==9.1.1
 matplotlib==3.11.1

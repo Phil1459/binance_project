@@ -7,12 +7,13 @@ messages into the trades table.
 """
 
 import json
+import os
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
 
-def daily_database_path(database_dir: str) -> str:
+def daily_database_path(database_dir: str | Path) -> str:
     """
     Return the daily raw trade database path.
 
@@ -26,7 +27,7 @@ def daily_database_path(database_dir: str) -> str:
     return str(Path(database_dir) / f"trades_{date_str}.sqlite")
 
 
-def connect_db(database_path: str) -> sqlite3.Connection:
+def connect_db(database_path: str | Path) -> sqlite3.Connection:
     """
     Open and initialize a raw trade SQLite database.
 
@@ -102,22 +103,53 @@ def insert_trades(conn: sqlite3.Connection, messages: list[dict]) -> None:
         for msg in messages
     ]
 
-    conn.executemany(
-        """
-        INSERT OR IGNORE INTO trades (
-            event_type,
-            event_time,
-            trade_time,
-            symbol,
-            exchange_trade_id,
-            price,
-            quantity,
-            is_buyer_maker,
-            raw_json
+    with conn:
+        conn.executemany(
+            """
+            INSERT INTO trades (
+                event_type,
+                event_time,
+                trade_time,
+                symbol,
+                exchange_trade_id,
+                price,
+                quantity,
+                is_buyer_maker,
+                raw_json
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(symbol, exchange_trade_id) DO NOTHING
+            """,
+            rows,
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    """,
-        rows,
-    )
 
-    conn.commit()
+
+def closed_marker(path: Path) -> Path:
+    """Return the marker for a database that will never receive more trades."""
+    return path.with_suffix(".sqlite.done")
+
+
+def seal_database(path: Path) -> None:
+    """Checkpoint and close an inactive database before publishing its marker."""
+    conn = sqlite3.connect(
+        path.resolve().as_uri() + "?mode=rw", uri=True, timeout=30
+    )
+    try:
+        busy, _, _ = conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+        if busy:
+            raise RuntimeError(f"WAL checkpoint busy: {path}")
+    finally:
+        conn.close()
+    if any(
+        Path(f"{path}{suffix}").exists() for suffix in ("-wal", "-shm", "-journal")
+    ):
+        raise RuntimeError(f"SQLite sidecars remain: {path}")
+    with path.open("rb") as file:
+        os.fsync(file.fileno())
+    with closed_marker(path).open("wb") as file:
+        os.fsync(file.fileno())
+    fd = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)

@@ -1,48 +1,46 @@
-# Virtual Environment
+# Environments / secrets
 .venv/
-
-# Environment / Secrets
 .env
 .env.sync
 
-# Python cache
+# Python tooling
 __pycache__/
 *.py[codz]
+.pytest_cache/
+.ruff_cache/
 
-# Data
-data/*.sqlite
-data/raw/*.sqlite-*
-data/*.db
-data/*.parquet
+# Market data (retain directory placeholders)
+/data/**
+!/data/**/
+!/data/**/.gitkeep
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.parquet
+*.csv
+*.jsonl
+*.done
+*.tmp
 
 # Logs
 logs/
 *.log
 
-# Docs
-docs/*.md
+#personal stuff
+/docs/journal
 
-# Databases
-*.db
-*.sqlite
-*.sqlite3
-
-# Market data
-*.parquet
-*.csv
-*.jsonl
-
-# Jupyter
+# Jupyter / IDE / OS
 .ipynb_checkpoints/
 notebooks/*
 !notebooks/*.ipynb
 
+
 # Obsidian
 .obsidian/
-
-# VSCode (optional)
+*.base
 .vscode/
-
-# OS files
 .DS_Store
 Thumbs.db

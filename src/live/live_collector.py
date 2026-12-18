@@ -13,8 +13,8 @@ import time
 
 import websockets
 from config.logging_setup import setup_logger
-from src.collector_trades import trade_stream_url
 from src.live.live_types import LiveCollectorStatus, LiveTradeEvent
+from src.trade_collector.stream import trade_stream_url
 
 RECONNECT_DELAY_SECONDS = 5
 QUEUE_FULL_LOG_INTERVAL_SECONDS = 5.0

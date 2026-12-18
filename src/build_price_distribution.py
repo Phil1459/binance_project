@@ -77,6 +77,24 @@ def output_path_for(symbol: str, date_part: str) -> Path:
     )
 
 
+def done_path_for(date_part: str) -> Path:
+    """
+    Return the completion marker path for one processed date.
+
+    Parameters:
+        date_part (str): Date part from the raw database filename.
+
+    Returns:
+        Path: Completion marker path.
+    """
+    return (
+        PROCESSED_DIR
+        / f"price_distribution_{INTERVAL}"
+        / ".done"
+        / f"trades_{date_part}.done"
+    )
+
+
 def build_distribution_for_symbol(
     conn: sqlite3.Connection,
     symbol: str,
@@ -283,6 +301,19 @@ def build_distributions_for_file(raw_db_path: Path) -> None:
                 output_path=output_path,
             )
 
+    done_path = done_path_for(date_part)
+
+    if not done_path.exists():
+        done_path.parent.mkdir(parents=True, exist_ok=True)
+        done_path.touch()
+
+        logger.info(
+            "Created completion marker interval=%s date=%s marker=%s",
+            INTERVAL,
+            date_part,
+            done_path,
+        )
+
 
 def main() -> None:
     """
@@ -312,6 +343,18 @@ def main() -> None:
     )
 
     for raw_db_path in raw_files:
+        date_part = extract_date_part(raw_db_path)
+        done_path = done_path_for(date_part)
+
+        if done_path.exists():
+            logger.info(
+                "Skipping completed raw database interval=%s date=%s marker=%s",
+                INTERVAL,
+                date_part,
+                done_path,
+            )
+            continue
+
         try:
             build_distributions_for_file(raw_db_path)
         except Exception:

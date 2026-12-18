@@ -7,9 +7,10 @@ and data path settings.
 """
 
 import os
-from pathlib import Path
 
 from dotenv import load_dotenv
+
+from config.data_settings import PROCESSED_DIR, RAW_DIR, SYMBOLS  # noqa: F401
 
 load_dotenv()
 
@@ -49,15 +50,6 @@ BINANCE_API_SECRET_TESTNET = os.getenv("BINANCE_API_SECRET_TESTNET")
 BINANCE_TESTNET = get_bool_env("BINANCE_TESTNET")
 ENABLE_TRADING = get_bool_env("ENABLE_TRADING")
 
-
-SYMBOLS = [
-    symbol.strip().upper()
-    for symbol in os.getenv("SYMBOLS", "BTCUSDT").split(",")
-    if symbol.strip()
-]
-
-RAW_DIR = Path(os.getenv("RAW_DIR", "data/raw"))
-PROCESSED_DIR = Path(os.getenv("PROCESSED_DIR", "data/processed"))
 
 TRADE_SIZE_USDT = float(os.getenv("TRADE_SIZE_USDT", float(25)))
 
